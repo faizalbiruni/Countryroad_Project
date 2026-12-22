@@ -1,0 +1,18 @@
+flowchart TD
+    A([Mulai]) --> B[Buka Halaman Login]
+    B --> C[Input Email/Username & Password]
+    C --> D{Data login valid?}
+    D -->|Tidak| E[Tampilkan pesan error]
+    E --> C
+    D -->|Ya| F[Masuk ke Dashboard]
+    F --> G[Pilih menu input data]
+    G --> H[Isi form data]
+    H --> I{Data lengkap & valid?}
+    I -->|Tidak| J[Tampilkan pesan validasi]
+    J --> H
+    I -->|Ya| K[Simpan data ke database]
+    K --> L{Berhasil disimpan?}
+    L -->|Tidak| M[Tampilkan pesan gagal]
+    M --> H
+    L -->|Ya| N[Tampilkan pesan sukses]
+    N --> O([Selesai])

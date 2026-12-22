@@ -1,0 +1,309 @@
+{
+  "baseUrl": "http://localhost:3000",
+  "database": "E:\\M.Faiz Baidan Albiruni\\Countryroad\\data\\countryroad.db",
+  "startedAt": "2026-12-15T04:25:58.703Z",
+  "finishedAt": "2026-12-15T04:26:03.780Z",
+  "node": "v25.4.0",
+  "total": 33,
+  "passed": 33,
+  "failed": 0,
+  "results": [
+    {
+      "id": "T4.0",
+      "category": "XSS",
+      "name": "Header keamanan pada respons halaman",
+      "expected": "CSP, X-Frame-Options DENY, dan nosniff aktif",
+      "actual": "HTTP 200; CSP ada; XFO=DENY; nosniff=nosniff",
+      "pass": true,
+      "evidence": "script-src: script-src 'self' 'unsafe-inline'"
+    },
+    {
+      "id": "T1.1",
+      "category": "Authentication",
+      "name": "Login dengan password salah",
+      "expected": "Ditolak 401 dengan pesan generik, tidak ada sesi dibuat",
+      "actual": "HTTP 401, code=invalid_credentials, sesi=tidak dibuat",
+      "pass": true,
+      "evidence": "pesan: Email/username atau password tidak valid."
+    },
+    {
+      "id": "T1.2",
+      "category": "Authentication",
+      "name": "Login dengan email tidak terdaftar",
+      "expected": "Pesan sama dengan password salah (tidak membocorkan keberadaan akun)",
+      "actual": "HTTP 401, pesan: Email/username atau password tidak valid.",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T1.3",
+      "category": "Authentication",
+      "name": "Login admin dengan kredensial benar",
+      "expected": "200, role=admin, cookie sesi HttpOnly + SameSite=Lax, tanpa kebocoran password",
+      "actual": "HTTP 200, role=admin, redirect=/admin, HttpOnly/SameSite=ya",
+      "pass": true,
+      "evidence": "Set-Cookie: Path=/; Expires=Tue, 22 Dec 2026 04:26:00 GMT; Max-Age=604800; HttpOnly; SameSite=lax"
+    },
+    {
+      "id": "T1.4",
+      "category": "Authentication",
+      "name": "Rate limit percobaan login berulang",
+      "expected": "Percobaan ke-6 dibalas 429 (maks. 5 kegagalan per email / 15 menit)",
+      "actual": "Urutan status: 401, 401, 401, 401, 401, 429",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T2.1",
+      "category": "Authorization",
+      "name": "Akses /admin tanpa login",
+      "expected": "Dialihkan 307 ke /login?next=/admin",
+      "actual": "HTTP 307, Location=/login?next=/admin",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T2.2",
+      "category": "Authorization",
+      "name": "Akun pelanggan membuka halaman /admin",
+      "expected": "Ditolak oleh pemeriksaan role di server (layar 'Akses ditolak')",
+      "actual": "HTTP 200, layar penolakan=ya",
+      "pass": true,
+      "evidence": "Halaman penolakan dirender server; bukan sekadar menyembunyikan menu."
+    },
+    {
+      "id": "T2.3",
+      "category": "Authorization",
+      "name": "Endpoint identitas tanpa sesi",
+      "expected": "200 dengan user=null (tidak ada data identitas yang dikembalikan)",
+      "actual": "HTTP 200, user=null",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T2.4",
+      "category": "Authorization",
+      "name": "Pelanggan memanggil API ubah status pesanan",
+      "expected": "Ditolak 403 forbidden sebelum data pesanan diproses",
+      "actual": "HTTP 403, code=forbidden",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T2.5",
+      "category": "Authorization",
+      "name": "Pelanggan memanggil API backup database",
+      "expected": "Ditolak 403",
+      "actual": "HTTP 403",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T3.1",
+      "category": "SQL Injection",
+      "name": "Payload SQL pada field login",
+      "expected": "Ditolak validasi (422), bukan error SQL / bukan login berhasil",
+      "actual": "HTTP 422, code=validation_error, sesi=tidak",
+      "pass": true,
+      "evidence": "payload: ' OR '1'='1"
+    },
+    {
+      "id": "T3.2",
+      "category": "SQL Injection",
+      "name": "Komentar SQL untuk melewati autentikasi",
+      "expected": "Ditolak 422 karena karakter kutip di luar whitelist input",
+      "actual": "HTTP 422, sesi=tidak",
+      "pass": true,
+      "evidence": "payload: admin@countryroad.demo'--"
+    },
+    {
+      "id": "T3.3",
+      "category": "SQL Injection",
+      "name": "Payload tanpa karakter terlarang (lolos validasi)",
+      "expected": "Tidak berhasil login (401); seluruh query memakai prepared statement",
+      "actual": "HTTP 401, sesi=tidak",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T3.4",
+      "category": "SQL Injection",
+      "name": "Payload SQL pada parameter pencarian menu",
+      "expected": "Halaman 200 tanpa error SQL; input hanya menjadi nilai LIKE",
+      "actual": "HTTP 200, error SQL=tidak",
+      "pass": true,
+      "evidence": "Query memakai LIKE ? ESCAPE '\\' dan parameter terikat."
+    },
+    {
+      "id": "T4.1",
+      "category": "XSS",
+      "name": "Payload <script> pada parameter pencarian",
+      "expected": "Di-escape menjadi entitas HTML; tidak ada tag script mentah",
+      "actual": "escaped=ya, tag mentah=tidak",
+      "pass": true,
+      "evidence": "React meng-escape output; tidak ada dangerouslySetInnerHTML."
+    },
+    {
+      "id": "T4.2",
+      "category": "XSS",
+      "name": "Payload HTML event handler pada pencarian",
+      "expected": "Tidak dirender sebagai elemen HTML",
+      "actual": "tag mentah=tidak, tanda kutip ter-escape=ya",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T5.1",
+      "category": "CSRF",
+      "name": "POST login tanpa token CSRF",
+      "expected": "Ditolak 403 csrf_invalid",
+      "actual": "HTTP 403, code=csrf_invalid",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T5.2",
+      "category": "CSRF",
+      "name": "POST ubah data tanpa header X-CSRF-Token",
+      "expected": "Ditolak 403 csrf_invalid",
+      "actual": "HTTP 403, code=csrf_invalid",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T5.3",
+      "category": "CSRF",
+      "name": "Header token tidak sama dengan cookie",
+      "expected": "Ditolak 403 csrf_invalid",
+      "actual": "HTTP 403, code=csrf_invalid",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T5.4",
+      "category": "CSRF",
+      "name": "Origin situs lain dengan token valid",
+      "expected": "Ditolak 403 csrf_origin_mismatch",
+      "actual": "HTTP 403, code=csrf_origin_mismatch",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T5.5",
+      "category": "CSRF",
+      "name": "Permintaan sah dengan token CSRF yang benar",
+      "expected": "Diterima (200) — membuktikan token valid tidak diblokir",
+      "actual": "HTTP 200, item=076957a0-2ca6-445e-afa2-dd7ca6a8b860",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T6.1",
+      "category": "Session Security",
+      "name": "Sesi valid dapat membaca identitas sendiri",
+      "expected": "200 dengan email admin",
+      "actual": "HTTP 200, email=admin@countryroad.demo",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T6.2",
+      "category": "Session Security",
+      "name": "Atribut cookie sesi",
+      "expected": "cr_session HttpOnly + SameSite=Lax + Path=/ + Max-Age 7 hari; cr_csrf dapat dibaca JS",
+      "actual": "cr_session: Path=/; Expires=Tue, 22 Dec 2026 04:26:02 GMT; Max-Age=604800; HttpOnly; SameSite=lax; cr_csrf HttpOnly=tidak",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T6.3",
+      "category": "Session Security",
+      "name": "Cookie sesi dipalsukan / diubah",
+      "expected": "Tidak dikenali: user=null karena hash token tidak ada di database",
+      "actual": "HTTP 200, user=null",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T6.4",
+      "category": "Session Security",
+      "name": "Sesi kedaluwarsa",
+      "expected": "Tidak dikenali (user=null) dan baris sesi kedaluwarsa dihapus otomatis",
+      "actual": "HTTP 200, user=null, baris tersisa=0",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T6.5",
+      "category": "Session Security",
+      "name": "Logout mencabut sesi di server",
+      "expected": "Logout 200; token lama tidak dikenali lagi (user=null) dan cookie dihapus",
+      "actual": "logout=200, token lama user=null, cookie dihapus=ya",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T7.1",
+      "category": "Audit Log",
+      "name": "Aktivitas penting tercatat dan dapat dibaca admin",
+      "expected": "Login gagal/berhasil dan logout tampil di halaman audit",
+      "actual": "HTTP 200, label ditemukan: Login gagal, Login berhasil, Logout",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T7.2",
+      "category": "Audit Log",
+      "name": "Audit log tidak membocorkan data sensitif",
+      "expected": "Tidak memuat password, hash, atau token sesi",
+      "actual": "kebocoran terdeteksi: tidak ada",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T7.3",
+      "category": "Audit Log",
+      "name": "Pemeriksaan langsung tabel audit_logs",
+      "expected": "Aksi uji tercatat: login_failure, login_success, logout",
+      "actual": "login_failure=8, login_success=4, logout=1",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T8.1",
+      "category": "Backup",
+      "name": "Menjalankan backup dari panel admin",
+      "expected": "200, file backup dibuat di data/backups dengan ukuran wajar",
+      "actual": "HTTP 200, file=data/backups/countryroad-backup-20261215T042603.db, ukuran=274432 byte",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T8.2",
+      "category": "Backup",
+      "name": "Simulasi pemulihan (restore) dari file backup",
+      "expected": "File backup dapat dibuka, integrity_check=ok, jumlah data sama dengan database aktif",
+      "actual": "integrity=ok, users=4, products=16, orders=6",
+      "pass": true,
+      "evidence": "Restore diuji ke file terpisah (data/restore-test-*.db) agar database aktif tidak terganggu."
+    },
+    {
+      "id": "T8.3",
+      "category": "Backup",
+      "name": "File backup tidak dapat diunduh lewat browser",
+      "expected": "404 (folder data di luar public)",
+      "actual": "HTTP 404",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "id": "T8.4",
+      "category": "Backup",
+      "name": "Backup tercatat pada audit log",
+      "expected": "Entri backup_created dibuat dan label 'Backup dijalankan' tampil di UI audit",
+      "actual": "entri baru=1, label UI=ya",
+      "pass": true,
+      "evidence": ""
+    }
+  ]
+}

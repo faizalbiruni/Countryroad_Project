@@ -1,0 +1,53 @@
+flowchart TD
+    A([Mulai]) --> B[Buka Website COUNTRY ROAD]
+    B --> C[Lihat Beranda / Menu]
+    C --> D{Pilih Aksi}
+
+    D -->|Lihat detail produk| E[Halaman Detail Produk]
+    E --> F{Produk tersedia?}
+    F -->|Tidak| C
+    F -->|Ya| G[Pilih varian: size/temperature/sugar & qty]
+    G --> H{Sudah login sebagai customer?}
+    H -->|Belum| I[Login / Register]
+    I --> J{Login/Register berhasil?}
+    J -->|Tidak| I
+    J -->|Ya| K[Tambah ke Keranjang]
+    H -->|Ya| K
+    K --> L[Keranjang]
+
+    D -->|Buka keranjang| L
+    L --> M{Keranjang ada item & tersedia?}
+    M -->|Tidak| C
+    M -->|Ya| N[Checkout]
+    N --> O[Isi data kontak, tanggal & jam pickup]
+    O --> P[Validasi server: slot tersedia, item valid, harga dihitung ulang]
+    P --> Q{Valid?}
+    Q -->|Tidak| O
+    Q -->|Ya| R[Buat Pesanan\nStatus: Pending\nPembayaran: Unpaid (QRIS di kasir)]
+    R --> S[Halaman Detail Pesanan]
+
+    S --> T{Customer batalkan pesanan?}
+    T -->|Ya, status masih Pending| U[Pesanan Dibatalkan]
+    T -->|Tidak| V[Datang ke gerai sesuai jadwal pickup]
+
+    U --> W([Selesai])
+    V --> X[Bayar QRIS di Kasir]
+    X --> Y[Admin verifikasi & catat pembayaran: Paid]
+    Y --> Z[Admin update status pesanan]
+    Z --> AA{Status Pesanan}
+    AA -->|Pending| AB[Konfirmasi Pesanan]
+    AB --> AC[Preparing / Disiapkan]
+    AC --> AD[Ready / Siap Diambil]
+    AD --> AE[Completed / Selesai Diambil]
+    AA -->|Cancelled| U
+    AE --> W
+
+    %% Alur Admin (ringkas)
+    subgraph ADMIN[Alur Admin]
+      A1[Login Admin] --> A2[Dashboard Admin]
+      A2 --> A3[Kelola Kategori & Produk]
+      A2 --> A4[Kelola Pesanan]
+      A4 --> A5[Cek detail pesanan]
+      A5 --> A6[Ubah status / catat pembayaran QRIS]
+      A2 --> A7[Lihat Audit Log / Backup]
+    end

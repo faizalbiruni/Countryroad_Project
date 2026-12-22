@@ -1,0 +1,37 @@
+{
+  "name": "country-road",
+  "version": "1.0.0",
+  "private": true,
+  "description": "COUNTRY ROAD — Secure E-Commerce Coffee Shop System (self-pickup, QRIS at cashier)",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
+    "clean": "node scripts/clean-next.mjs",
+    "build": "node scripts/clean-next.mjs && next build",
+    "build:turbo": "node scripts/clean-next.mjs && next build --turbopack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "node scripts/reset-db.mjs",
+    "test:security": "node scripts/security-test.mjs"
+  },
+  "dependencies": {
+    "@types/pg": "^8.23.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.545.0",
+    "next": "15.5.29",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "tailwindcss": "^4.3.5",
+    "ts-morph": "^29.0.1",
+    "typescript": "~5.9.3"
+  }
+}
